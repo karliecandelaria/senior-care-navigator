@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Senior Care & Public Health Navigator</title>
+    <style>
+          body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            line-height: 1.6;
+            background: #f7f7f2;
+            color: #222;
+          }
+
+      .container {
+        max-width: 850px;
+        margin: auto;
+        background: white;
+        padding: 35px;
+        border-radius: 16px;
+      }
+
+      h1 {
+        font-size: 36px;
+        margin-bottom: 10px;
+      }
+
+      h2 {
+        margin-top: 30px;
+      }
+
+      .tagline {
+        font-size: 20px;
+        color: #555;
+      }
+
+      .box {
+        background: #eef3f0;
+        padding: 18px;
+        border-radius: 12px;
+        margin-top: 20px;
+      }
+
+      input {
+        padding: 12px;
+        width: 250px;
+        font-size: 16px;
+      }
+
+      button {
+        padding: 12px 18px;
+        font-size: 16px;
+        cursor: pointer;
+      }
+
+      footer {
+        margin-top: 40px;
+        font-size: 14px;
+        color: #666;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>Senior Care & Public Health Navigator</h1>
+
+      <p class="tagline">
+        A portfolio project exploring how public health data, senior care
+        information, provider lookup tools, and AI explanations can help make
+        care decisions easier to understand.
+      </p>
+
+      <div class="box">
+        <h2>Search by ZIP Code</h2>
+        <p>
+          Future feature: enter a ZIP code to view nearby providers, senior care
+          facility data, and public health context.
+        </p>
+
+        <input id="zipInput" type="text" placeholder="Enter ZIP code or city">
+        <button onclick="searchProviders()">Search</button>
+        
+        <div id="results"></div>
+      </div>
+
+      <h2>Why I'm Building This</h2>
+      <p>
+        I am a Public Health Studies student with hands-on experience in
+        assisted living and memory care. Through my work at Marquis Eugene
+        Assisted Living and Memory Care, I have seen how important
+        documentation, communication, care coordination, resident preferences,
+        and family understanding are.
+      </p>
+
+      <h2>What This Project Will Eventually Do</h2>
+      <ul>
+        <li>Look up healthcare providers using public NPI data</li>
+        <li>
+          Show senior care and nursing home information from public CMS data
+        </li>
+        <li>Use public health data to explain local health patterns</li>
+        <li>Translate complicated healthcare information into plain English</li>
+        <li>Use only public, test, or fake/synthetic data</li>
+      </ul>
+
+      <h2>Important Note</h2>
+      <p>
+        This is a portfolio project. It is not medical advice, not a real
+        patient chart, and not a HIPAA product. No real resident or patient
+        information will be used.
+      </p>
+
+      <footer>Built as a healthcare technology portfolio project.</footer>
+    </div>
+    <script>
+    async function searchProviders() {
+      const zip = document.getElementById("zipInput").value.trim();
+      const resultsDiv = document.getElementById("results");
+  
+      if (zip === "") {
+        resultsDiv.innerHTML = "<p>Please enter a ZIP code or city.</p>";
+        return;
+      }
+  
+      resultsDiv.innerHTML = "<p>Searching public provider organization data...</p>";
+  
+      const url =
+        "https://clinicaltables.nlm.nih.gov/api/npi_org/v3/search?terms=" +
+        encodeURIComponent(zip) +
+        "&sf=addr_practice.full&df=NPI,name.full,provider_type,addr_practice.full&count=10";
+  
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+        const rows = data[3];
+  
+        if (!rows || rows.length === 0) {
+          resultsDiv.innerHTML =
+            "<p>No provider organizations found. Try a city name like Eugene or Portland.</p>";
+          return;
+        }
+  
+        let html =
+          "<h2>Provider Organization Results</h2>" +
+          "<div class='result-card'>" +
+          "<h3>What this search shows</h3>" +
+          "<p>This search pulls public provider organization data from an NPI-based database. These results can help someone begin identifying healthcare organizations in an area.</p>" +
+          "<p>This should not be used as medical advice or as proof that a provider is accepting patients, licensed, high-quality, or appropriate for a specific resident. A family or care team would still need to verify details directly.</p>" +
+          "</div>";
+  
+        rows.forEach(function(row) {
+          html = html
+            + "<div class='result-card'>"
+            + "<h3>" + (row[1] || "Provider name unavailable") + "</h3>"
+            + "<p><strong>NPI:</strong> " + (row[0] || "Not listed") + "</p>"
+            + "<p><strong>Type:</strong> " + (row[2] || "Not listed") + "</p>"
+            + "<p><strong>Address:</strong> " + (row[3] || "Not listed") + "</p>"
+            + "<p class='small'>This is public NPI-based provider organization data. It does not confirm quality, availability, licensure, or whether the provider is accepting patients.</p>"
+            + "</div>";
+        });
+  
+        resultsDiv.innerHTML = html;
+  
+      } catch (error) {
+        resultsDiv.innerHTML =
+          "<p>Something went wrong while searching. Try again.</p>";
+        console.error(error);
+      }
+    }
+  </script>
+  <footer>Built as a healthcare technology portfolio project.</footer>
+</div>
+
+<script>
+  async function searchProviders() {
+    const searchTerm = document.getElementById("zipInput").value.trim();
+    const resultsDiv = document.getElementById("results");
+
+    if (searchTerm === "") {
+      resultsDiv.innerHTML = "<p>Please enter a ZIP code or city.</p>";
+      return;
+    }
+
+    resultsDiv.innerHTML = "<p>Searching public provider organization data...</p>";
+
+    const url =
+      "https://clinicaltables.nlm.nih.gov/api/npi_org/v3/search?terms=" +
+      encodeURIComponent(searchTerm) +
+      "&df=NPI,name.full,provider_type,addr_practice.full&count=10";
+
+    try {
+      const response = await fetch(url);
+      const data = await response.json();
+      const rows = data[3];
+
+      if (!rows || rows.length === 0) {
+        resultsDiv.innerHTML =
+          "<p>No provider organizations found. Try a city name like Eugene or Portland.</p>";
+        return;
+      }
+
+      let html =
+        "<h2>Provider Organization Results</h2>" +
+        "<div class='result-card'>" +
+        "<h3>What this search shows</h3>" +
+        "<p>This search pulls public provider organization data from an NPI-based database. These results can help someone begin identifying healthcare organizations in an area.</p>" +
+        "<p>This should not be used as medical advice or as proof that a provider is accepting patients, licensed, high-quality, or appropriate for a specific resident. A family or care team would still need to verify details directly.</p>" +
+        "</div>";
+
+      rows.forEach(function(row) {
+        html = html
+          + "<div class='result-card'>"
+          + "<h3>" + (row[1] || "Provider name unavailable") + "</h3>"
+          + "<p><strong>NPI:</strong> " + (row[0] || "Not listed") + "</p>"
+          + "<p><strong>Type:</strong> " + (row[2] || "Not listed") + "</p>"
+          + "<p><strong>Address:</strong> " + (row[3] || "Not listed") + "</p>"
+          + "<p class='small'>This is public NPI-based provider organization data. It does not confirm quality, availability, licensure, or whether the provider is accepting patients.</p>"
+          + "</div>";
+      });
+
+      resultsDiv.innerHTML = html;
+
+    } catch (error) {
+      resultsDiv.innerHTML =
+        "<p>Something went wrong while searching. Try again.</p>";
+      console.error(error);
+    }
+  }
+</script>
+</body>
+</html>
+  </body>
+</html>
